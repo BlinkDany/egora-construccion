@@ -21,7 +21,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-EC" className={cn("antialiased", cuerpo.variable, titulos.variable)}>
+    <html lang="es-EC" className={cn("antialiased", cuerpo.variable, titulos.variable)} suppressHydrationWarning>
+      <head>
+        {/* Activa las animaciones de aparición solo cuando hay JavaScript (sin JS, todo queda visible). */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.animar=\"\"" }} />
+      </head>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

@@ -26,6 +26,7 @@ import { EtiquetaEjemplo } from "@/components/EtiquetaEjemplo";
 import { FormularioSolicitud } from "@/components/FormularioSolicitud";
 import { MenuMovil } from "@/components/MenuMovil";
 import { Proyectos } from "@/components/Proyectos";
+import { Revelar } from "@/components/Revelar";
 import { compromisos, fotos, pasos, preguntas, servicios, sitio, type Icono } from "@/content/sitio";
 import { enlaceWhatsApp } from "@/lib/solicitud";
 import { cn } from "@/lib/utils";
@@ -149,7 +150,7 @@ function Seccion({
   return (
     <section id={id} className={cn("py-20 sm:py-28", className)} aria-labelledby={`titulo-${id}`}>
       <div className="mx-auto max-w-7xl px-5">
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+        <Revelar className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
           <div>
             <Eyebrow>{eyebrow}</Eyebrow>
             <h2 id={`titulo-${id}`} className={cn(estiloTitulo, "mt-4")}>
@@ -157,8 +158,10 @@ function Seccion({
             </h2>
           </div>
           {intro && <p className="max-w-md text-lg text-muted-foreground lg:justify-self-end">{intro}</p>}
-        </div>
-        <div className="mt-12">{children}</div>
+        </Revelar>
+        <Revelar className="mt-12" retraso={120}>
+          {children}
+        </Revelar>
       </div>
     </section>
   );
@@ -307,6 +310,7 @@ function Servicios() {
             const Icono = iconos[s.icono];
             return (
               <li key={s.titulo} className="flex">
+                <Revelar className="flex w-full" retraso={(i % 2) * 100 + Math.floor(i / 2) * 60}>
                 <Card className="group w-full gap-0 border border-transparent bg-card p-0 shadow-sm ring-0 transition-[border-color,box-shadow] duration-200 hover:border-primary hover:shadow-lg">
                   <CardHeader className="gap-3 p-6">
                     <div className="mb-3 flex items-center justify-between">
@@ -321,6 +325,7 @@ function Servicios() {
                     <CardDescription className="text-base">{s.texto}</CardDescription>
                   </CardHeader>
                 </Card>
+                </Revelar>
               </li>
             );
           })}
@@ -334,14 +339,17 @@ function Proceso() {
   return (
     <section id="proceso" className="dark fondo-plano bg-background py-20 sm:py-28" aria-labelledby="titulo-proceso">
       <div className="mx-auto max-w-7xl px-5">
-        <Eyebrow>Cómo trabajamos</Eyebrow>
-        <h2 id="titulo-proceso" className={cn(estiloTitulo, "mt-4 max-w-3xl")}>
-          De la idea a la entrega, paso a paso
-        </h2>
+        <Revelar>
+          <Eyebrow>Cómo trabajamos</Eyebrow>
+          <h2 id="titulo-proceso" className={cn(estiloTitulo, "mt-4 max-w-3xl")}>
+            De la idea a la entrega, paso a paso
+          </h2>
+        </Revelar>
 
         <ol className="mt-16 grid gap-10 md:grid-cols-5 md:gap-6">
           {pasos.map((p, i) => (
-            <li key={p.titulo} className="relative border-l-2 border-border pl-6 md:border-l-0 md:border-t-2 md:pl-0 md:pt-8">
+            <li key={p.titulo} className="relative">
+              <Revelar className="relative h-full border-l-2 border-border pl-6 md:border-l-0 md:border-t-2 md:pl-0 md:pt-8" retraso={i * 120}>
               {/* Hito sobre la línea de tiempo */}
               <span className="absolute -left-[7px] top-1 size-3 rounded-full bg-primary ring-4 ring-background md:-top-[7px] md:left-0" aria-hidden="true" />
               <span className="font-heading text-6xl font-extrabold leading-none text-primary" aria-hidden="true">
@@ -352,6 +360,7 @@ function Proceso() {
                 {p.titulo}
               </h3>
               <p className="mt-2 text-muted-foreground">{p.texto}</p>
+              </Revelar>
             </li>
           ))}
         </ol>

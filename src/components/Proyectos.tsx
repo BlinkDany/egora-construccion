@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowRight, Clock, MapPin, Maximize2 } from "lucide-react";
+import { ArrowRight, Clock, Images, MapPin, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 import { elegirTipoObra, tipoPorCategoria } from "@/lib/tipoObra";
 import { proyectos, type Proyecto } from "@/content/sitio";
 import { EtiquetaEjemplo } from "./EtiquetaEjemplo";
+import { GaleriaProyecto } from "./GaleriaProyecto";
+import { Revelar } from "./Revelar";
 
 const filtros = ["Todos", "Construcción", "Remodelación", "Comercial"] as const;
 type Filtro = (typeof filtros)[number];
@@ -64,7 +66,9 @@ export function Proyectos() {
       >
         {visibles.map((p, i) => (
           <li key={p.id} className={cn(enMosaico && mosaico[i])}>
-            <TarjetaProyecto proyecto={p} destacado={enMosaico && i === 0} />
+            <Revelar className="size-full" retraso={i * 70}>
+              <TarjetaProyecto proyecto={p} destacado={enMosaico && i === 0} />
+            </Revelar>
           </li>
         ))}
       </ul>
@@ -82,7 +86,7 @@ function TarjetaProyecto({ proyecto: p, destacado }: { proyecto: Proyecto; desta
         <button
           type="button"
           className="group relative block size-full overflow-hidden rounded-2xl bg-muted text-left text-white outline-none focus-visible:ring-4 focus-visible:ring-ring"
-          aria-label={`Ver detalle: ${p.titulo}`}
+          aria-label={`Ver detalle y fotos: ${p.titulo}`}
         >
           <Image
             src={p.imagen.src}
@@ -96,11 +100,10 @@ function TarjetaProyecto({ proyecto: p, destacado }: { proyecto: Proyecto; desta
           <span className="absolute left-3 top-3 flex flex-wrap gap-2">
             <EtiquetaEjemplo />
           </span>
-          <span
-            className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-black/50 opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-            aria-hidden="true"
-          >
-            <Maximize2 className="size-4" />
+          {/* Cuántas fotos tiene la galería del proyecto */}
+          <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold backdrop-blur transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+            <Images className="size-3.5" aria-hidden="true" />
+            {p.galeria.length + 1} fotos
           </span>
           <span className="absolute inset-x-0 bottom-0 p-5">
             <span className="text-xs font-semibold uppercase tracking-widest text-orange-300">{p.categoria}</span>
@@ -120,7 +123,8 @@ function TarjetaProyecto({ proyecto: p, destacado }: { proyecto: Proyecto; desta
       </DialogTrigger>
 
       <DialogContent
-        className="gap-0 overflow-hidden p-0 sm:max-w-3xl"
+        className="max-h-[92svh] gap-0 overflow-y-auto p-0 sm:max-w-4xl"
+        showCloseButton={false}
         onCloseAutoFocus={(e) => {
           if (!irAlFormulario.current) return;
           irAlFormulario.current = false;
@@ -128,10 +132,17 @@ function TarjetaProyecto({ proyecto: p, destacado }: { proyecto: Proyecto; desta
           elegirTipoObra(tipoPorCategoria[p.categoria]);
         }}
       >
-        <div className="relative aspect-[16/10] bg-muted">
-          <Image src={p.imagen.src} alt={p.imagen.alt} fill sizes="(min-width: 768px) 48rem, 100vw" className="object-cover" />
-          <EtiquetaEjemplo className="absolute left-4 top-4" />
-        </div>
+        <GaleriaProyecto imagenes={[p.imagen, ...p.galeria]} titulo={p.titulo} />
+        <DialogClose asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            className="absolute right-3 top-3 z-10 size-11 rounded-full border-white/20 bg-black/55 text-white backdrop-blur hover:bg-black/75 hover:text-white"
+          >
+            <X aria-hidden="true" />
+            <span className="sr-only">Cerrar</span>
+          </Button>
+        </DialogClose>
         <div className="grid gap-5 p-6">
           <DialogHeader className="gap-2 text-left">
             <Badge variant="secondary" className="w-fit">

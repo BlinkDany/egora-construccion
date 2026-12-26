@@ -7,7 +7,7 @@ Landing de una sola página para una empresa de construcción. Combina los conce
 ## Stack (D64 de EGORA)
 
 - Next.js 16.5 (App Router) + React 19 + TypeScript + Tailwind CSS 4.
-- **Interfaz 100 % con [shadcn/ui](https://ui.shadcn.com/)** (estilo `radix-nova`, base Radix, iconos Lucide; CLI `shadcn@4.24.1`). Componentes en `src/components/ui/`: button, card, badge, input, textarea, label, field, native-select, toggle-group, toggle, alert, separator, dialog, accordion, dropdown-menu. Se añaden con `pnpm dlx shadcn@4.24.1 add <componente>`. El tema (paleta provisional del cliente) está en los tokens de `src/app/globals.css`. Utilidad de clases: paquete oficial `cn` (shadcn-ui/cn).
+- **Interfaz 100 % con [shadcn/ui](https://ui.shadcn.com/)** (estilo `radix-nova`, base Radix, iconos Lucide; CLI `shadcn@4.24.1`). Componentes en `src/components/ui/`: button, card, badge, input, textarea, label, field, native-select, toggle-group, toggle, alert, separator, dialog, accordion, dropdown-menu, carousel (Embla). Se añaden con `pnpm dlx shadcn@4.24.1 add <componente>`. El tema (paleta provisional del cliente) está en los tokens de `src/app/globals.css`. Utilidad de clases: paquete oficial `cn` (shadcn-ui/cn).
 - **Exportación estática** (`output: "export"`): no hay servidor, backend, base de datos, cookies ni analítica.
 - **pnpm** como gestor de paquetes, con medidas de seguridad en `pnpm-workspace.yaml`:
   - `minimumReleaseAge: 10080`: no instala versiones publicadas hace menos de 7 días.
@@ -18,7 +18,7 @@ Landing de una sola página para una empresa de construcción. Combina los conce
 - **Patrón:** «Hero-Centric + portafolio» para construcción: hero a sangre con foto de obra, CTA principal único y CTA fijo en el encabezado.
 - **Paleta:** grafito industrial + naranja de seguridad (`#ea580c`, texto negro ≈ 5,2:1) + rejilla de plano como textura. Las secciones oscuras usan la clase `.dark` para que los componentes de shadcn tomen los tokens oscuros.
 - **Tipografía:** Barlow Condensed (títulos en mayúsculas) + Barlow (texto), vía `next/font`.
-- **Secciones:** hero con atajos por tipo de obra → franja de forma de trabajo → portafolio en mosaico con lightbox (Dialog) → servicios con iconos → línea de tiempo del proceso → preguntas frecuentes (Accordion) → cotizar → pie.
+- **Secciones:** hero con atajos por tipo de obra → franja de forma de trabajo → portafolio en mosaico con galería por proyecto (Dialog + Carousel) → servicios con iconos → línea de tiempo del proceso → preguntas frecuentes (Accordion) → cotizar → pie.
 - **Fotos:** banco de imágenes gratuito (Unsplash), WebP, procedencia en `public/obras/CREDITOS.md`. Son ilustrativas y llevan la etiqueta «Ejemplo ilustrativo».
 
 ## Comandos
@@ -40,6 +40,8 @@ pnpm build           # typecheck + build estático en out/
 | `src/lib/solicitud.ts` | Lógica pura: validación, armado del mensaje y enlace `wa.me` |
 | `src/components/FormularioSolicitud.tsx` | Formulario → vista previa del mensaje → «Abrir en WhatsApp» |
 | `src/components/Proyectos.tsx` | Portafolio en mosaico con filtro (ToggleGroup) y detalle en lightbox (Dialog) |
+| `src/components/GaleriaProyecto.tsx` | Galería del proyecto: carrusel con deslizar, flechas, teclado, contador y miniaturas |
+| `src/components/Revelar.tsx` | Aparición suave al hacer scroll (respeta «reducir movimiento»; sin JS todo queda visible) |
 | `src/components/AtajosTipoObra.tsx` | Botones del hero que preseleccionan el tipo de obra en el formulario |
 | `src/lib/tipoObra.ts` | Puente entre atajos y formulario (evento del navegador; también `?tipo=…#cotizar`) |
 | `src/components/MenuMovil.tsx` | Menú móvil compacto (DropdownMenu de shadcn bajo el botón) |
@@ -70,6 +72,12 @@ El formulario no guarda ni transmite datos a ningún servidor.
 - [ ] Dominio, hosting, SEO local y metadatos (Open Graph, favicon propio).
 - [ ] Prueba en teléfonos reales (Android e iOS) y una ronda de cambios.
 - [ ] Autorización de Esteban (EGORA) para desplegar.
+
+## Verificación de galerías y animaciones (2026-12-27)
+
+- `pnpm lint` y `pnpm build` sin errores.
+- Chrome headless: cada tarjeta muestra su número de fotos (2–4); el detalle abre con 4 diapositivas y 4 miniaturas; «siguiente», miniatura, tecla → y vuelta al inicio actualizan el contador; las 8 imágenes cargan; capturas a 1440 y 390 px.
+- Limitación conocida: Chrome headless casi no ejecuta `requestAnimationFrame`, así que el deslizamiento animado y las apariciones se validan en un navegador real.
 
 ## Verificación del rediseño (2026-12-26)
 

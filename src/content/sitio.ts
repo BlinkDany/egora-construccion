@@ -10,7 +10,10 @@ export type Proyecto = {
   id: string;
   titulo: string;
   categoria: "Construcción" | "Remodelación" | "Comercial";
+  /** Foto de portada (también es la primera de la galería). */
   imagen: Imagen;
+  /** Fotos adicionales que se ven en el detalle del proyecto. */
+  galeria: Imagen[];
   resumen: string;
   sector: string;
   duracion: string;
@@ -71,6 +74,7 @@ export const proyectos: Proyecto[] = [
     titulo: "Cocina con isla",
     categoria: "Remodelación",
     imagen: foto("cocina-isla", 1400, 933, "Cocina moderna con isla central y muebles altos"),
+    galeria: [foto("cocina-detalle", 965, 1400, "Detalle de mesón de mármol y grifería")],
     resumen: "Cocina abierta con isla, mesones nuevos e iluminación bajo los muebles altos.",
     sector: "Sector por confirmar",
     duracion: "5 semanas",
@@ -80,6 +84,7 @@ export const proyectos: Proyecto[] = [
     titulo: "Vivienda en obra gris",
     categoria: "Construcción",
     imagen: fotos.hero,
+    galeria: [foto("vivienda-mamposteria", 1258, 1400, "Albañil trabajando en la mampostería de una vivienda")],
     resumen: "Casa familiar de dos plantas: estructura, mampostería y cubierta listas para acabados.",
     sector: "Sector por confirmar",
     duracion: "6 meses",
@@ -89,6 +94,11 @@ export const proyectos: Proyecto[] = [
     titulo: "Baño principal",
     categoria: "Remodelación",
     imagen: foto("bano-principal", 1400, 933, "Baño con ducha de vidrio y revestimiento de piedra"),
+    galeria: [
+      foto("bano-lavabos", 1400, 933, "Baño con doble lavabo flotante e iluminación indirecta"),
+      foto("bano-ducha", 1400, 933, "Ducha revestida en piedra con grifería negra"),
+      foto("bano-banco", 933, 1400, "Banco de ducha con iluminación empotrada"),
+    ],
     resumen: "Ducha a ras de piso, porcelanato de gran formato y mueble flotante.",
     sector: "Sector por confirmar",
     duracion: "3 semanas",
@@ -98,6 +108,10 @@ export const proyectos: Proyecto[] = [
     titulo: "Adecuación de cafetería",
     categoria: "Comercial",
     imagen: foto("local", 1400, 1050, "Interior de cafetería con barra y mesas"),
+    galeria: [
+      foto("cafeteria-salon", 1050, 1400, "Salón de cafetería con ventanales y techos altos"),
+      foto("cafeteria-mesas", 1050, 1400, "Zona de mesas de una cafetería con mural de colores"),
+    ],
     resumen: "Barra de atención, iluminación cálida y distribución para clientes y bodega.",
     sector: "Sector por confirmar",
     duracion: "6 semanas",
@@ -107,6 +121,7 @@ export const proyectos: Proyecto[] = [
     titulo: "Estructura de hormigón armado",
     categoria: "Construcción",
     imagen: fotos.servicios,
+    galeria: [foto("estructura-fundicion", 1400, 933, "Obreros fundiendo hormigón en obra")],
     resumen: "Columnas, vigas y losas para un edificio de vivienda de varios pisos.",
     sector: "Sector por confirmar",
     duracion: "4 meses",
@@ -116,6 +131,11 @@ export const proyectos: Proyecto[] = [
     titulo: "Rehabilitación de dormitorio",
     categoria: "Remodelación",
     imagen: foto("remodelacion", 1400, 1867, "Dormitorio en remodelación con paredes recién enlucidas"),
+    galeria: [
+      foto("dormitorio-pasillo", 1049, 1400, "Pasillo en remodelación con paredes abiertas"),
+      foto("dormitorio-perfileria", 1400, 1050, "Ambiente en obra con perfilería metálica para tabiques"),
+      foto("dormitorio-materiales", 1180, 1400, "Planchas de yeso cartón listas para instalar"),
+    ],
     resumen: "Obra en proceso: nuevo enlucido, instalaciones eléctricas y preparación para pintura.",
     sector: "Sector por confirmar",
     duracion: "4 semanas",

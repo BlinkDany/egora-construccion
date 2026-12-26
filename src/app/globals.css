@@ -122,6 +122,21 @@
   background-size: 48px 48px;
 }
 
+/* Aparición al hacer scroll (componente Revelar). */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-animar] [data-revelar] {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition:
+      opacity 0.6s ease-out var(--retraso, 0ms),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--retraso, 0ms);
+  }
+  :root[data-animar] [data-revelar][data-visible] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Secciones enfocadas por código al navegar desde el menú: sin contorno visible. */
 section[tabindex="-1"]:focus {
   outline: none;
