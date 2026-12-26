@@ -201,7 +201,7 @@ function Encabezado() {
               </span>
             </a>
           </Button>
-          <MenuMovil enlaces={enlaces} nombre={sitio.nombre} />
+          <MenuMovil enlaces={enlaces} />
         </div>
       </div>
     </header>

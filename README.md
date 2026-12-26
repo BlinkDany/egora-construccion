@@ -7,7 +7,7 @@ Landing de una sola página para una empresa de construcción. Combina los conce
 ## Stack (D64 de EGORA)
 
 - Next.js 16.5 (App Router) + React 19 + TypeScript + Tailwind CSS 4.
-- **Interfaz 100 % con [shadcn/ui](https://ui.shadcn.com/)** (estilo `radix-nova`, base Radix, iconos Lucide; CLI `shadcn@4.24.1`). Componentes en `src/components/ui/`: button, card, badge, input, textarea, label, field, native-select, toggle-group, toggle, sheet, alert, separator, dialog, accordion. Se añaden con `pnpm dlx shadcn@4.24.1 add <componente>`. El tema (paleta provisional del cliente) está en los tokens de `src/app/globals.css`. Utilidad de clases: paquete oficial `cn` (shadcn-ui/cn).
+- **Interfaz 100 % con [shadcn/ui](https://ui.shadcn.com/)** (estilo `radix-nova`, base Radix, iconos Lucide; CLI `shadcn@4.24.1`). Componentes en `src/components/ui/`: button, card, badge, input, textarea, label, field, native-select, toggle-group, toggle, alert, separator, dialog, accordion, dropdown-menu. Se añaden con `pnpm dlx shadcn@4.24.1 add <componente>`. El tema (paleta provisional del cliente) está en los tokens de `src/app/globals.css`. Utilidad de clases: paquete oficial `cn` (shadcn-ui/cn).
 - **Exportación estática** (`output: "export"`): no hay servidor, backend, base de datos, cookies ni analítica.
 - **pnpm** como gestor de paquetes, con medidas de seguridad en `pnpm-workspace.yaml`:
   - `minimumReleaseAge: 10080`: no instala versiones publicadas hace menos de 7 días.
@@ -42,7 +42,7 @@ pnpm build           # typecheck + build estático en out/
 | `src/components/Proyectos.tsx` | Portafolio en mosaico con filtro (ToggleGroup) y detalle en lightbox (Dialog) |
 | `src/components/AtajosTipoObra.tsx` | Botones del hero que preseleccionan el tipo de obra en el formulario |
 | `src/lib/tipoObra.ts` | Puente entre atajos y formulario (evento del navegador; también `?tipo=…#cotizar`) |
-| `src/components/MenuMovil.tsx` | Menú móvil (Sheet de shadcn) |
+| `src/components/MenuMovil.tsx` | Menú móvil compacto (DropdownMenu de shadcn bajo el botón) |
 | `src/components/ui/` | Componentes de shadcn/ui (generados por la CLI; editables) |
 | `public/obras/` | Fotos ilustrativas (WebP) y `CREDITOS.md` |
 | `src/app/page.tsx` | Composición de la página (hero, compromisos, proyectos, servicios, proceso, preguntas, cotizar, pie) |
@@ -75,7 +75,7 @@ El formulario no guarda ni transmite datos a ningún servidor.
 
 - `pnpm lint` y `pnpm build` sin errores; `/` estática.
 - Capturas a 1440 px y 390 px revisadas; sin desbordamiento horizontal a 390 px.
-- Chrome headless: atajo del hero → tipo «Remodelación» preseleccionado y foco en «nombre»; filtro «Comercial» → 1 obra, «Todos» → 6; lightbox abre con título y botón «Cerrar»; «Quiero algo parecido» cierra, preselecciona «Local u oficina» y enfoca «nombre»; envío vacío → 5 errores; acordeón abre; menú móvil (Sheet) con los 5 enlaces.
+- Chrome headless: atajo del hero → tipo «Remodelación» preseleccionado y foco en «nombre»; filtro «Comercial» → 1 obra, «Todos» → 6; lightbox abre con título y botón «Cerrar»; «Quiero algo parecido» cierra, preselecciona «Local u oficina» y enfoca «nombre»; envío vacío → 5 errores; acordeón abre; menú móvil (DropdownMenu) con los 5 enlaces; al tocar uno navega a la sección.
 
 ## Verificación de la versión anterior (2026-12-25)
 

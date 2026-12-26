@@ -1,35 +1,67 @@
-import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+"use client";
 
-export function MenuMovil({ enlaces, nombre }: { enlaces: { href: string; texto: string }[]; nombre: string }) {
+import { useRef, useState } from "react";
+import { ArrowRight, Menu, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+/** Menú compacto para móvil y tablet: un pequeño desplegable bajo el botón (DropdownMenu de shadcn). */
+export function MenuMovil({ enlaces }: { enlaces: { href: string; texto: string }[] }) {
+  const [abierto, setAbierto] = useState(false);
+  // Sección elegida: se navega cuando el menú ya se cerró. Si se navega mientras está abierto, el bloqueo
+  // de scroll y la devolución del foco al botón cancelan el salto (pasaba en teléfonos reales).
+  // Se registra con onSelect del ítem: no usar preventDefault en el clic del enlace, porque Radix lo toma
+  // como «no seleccionar» y el menú no se cierra.
+  const destino = useRef<string | null>(null);
+
+  const navegar = (e: Event) => {
+    const href = destino.current;
+    if (!href) return;
+    destino.current = null;
+    e.preventDefault(); // no devolver el foco al botón del menú
+    const seccion = document.querySelector<HTMLElement>(href);
+    if (!seccion) return;
+    if (location.hash !== href) history.pushState(null, "", href);
+    const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    seccion.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+    // Foco a la sección (sin otro desplazamiento) para lectores de pantalla y teclado.
+    seccion.setAttribute("tabindex", "-1");
+    seccion.focus({ preventScroll: true });
+  };
+
   return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="outline" size="icon" className="size-11 lg:hidden" aria-label="Abrir menú">
-          <Menu aria-hidden="true" />
+    <DropdownMenu open={abierto} onOpenChange={setAbierto} modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="icon" className="size-11 lg:hidden" aria-label={abierto ? "Cerrar menú" : "Abrir menú"}>
+          {abierto ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </Button>
-      </SheetTrigger>
-      <SheetContent side="right">
-        <SheetHeader>
-          <SheetTitle className="font-heading text-xl font-bold uppercase">{nombre}</SheetTitle>
-          <SheetDescription>Navega por el sitio</SheetDescription>
-        </SheetHeader>
-        <nav aria-label="Menú móvil" className="grid gap-1 px-4">
-          {enlaces.map((e) => (
-            <SheetClose asChild key={e.href}>
-              <Button asChild variant="ghost" className="h-12 justify-start text-base">
-                <a href={e.href}>{e.texto}</a>
-              </Button>
-            </SheetClose>
-          ))}
-          <SheetClose asChild>
-            <Button asChild className="mt-4 h-12 text-base">
-              <a href="#cotizar">Cotizar mi obra</a>
-            </Button>
-          </SheetClose>
-        </nav>
-      </SheetContent>
-    </Sheet>
+      </DropdownMenuTrigger>
+      {/* «dark» para que el desplegable combine con el encabezado oscuro */}
+      <DropdownMenuContent align="end" sideOffset={10} className="dark w-60 rounded-xl p-2 shadow-xl shadow-black/40" onCloseAutoFocus={navegar}>
+        {enlaces.map((e) => (
+          <DropdownMenuItem key={e.href} asChild className="h-11 rounded-lg px-3 text-base" onSelect={() => (destino.current = e.href)}>
+            <a href={e.href}>
+              {e.texto}
+            </a>
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator className="my-2" />
+        <DropdownMenuItem
+          asChild
+          onSelect={() => (destino.current = "#cotizar")}
+          className="h-11 justify-between rounded-lg bg-primary px-3 text-base font-semibold text-primary-foreground focus:bg-primary/90 focus:text-primary-foreground"
+        >
+          <a href="#cotizar">
+            Cotizar mi obra <ArrowRight aria-hidden="true" />
+          </a>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

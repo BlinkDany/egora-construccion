@@ -122,6 +122,11 @@
   background-size: 48px 48px;
 }
 
+/* Secciones enfocadas por código al navegar desde el menú: sin contorno visible. */
+section[tabindex="-1"]:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
