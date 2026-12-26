@@ -1,0 +1,9 @@
+# Seguridad de la cadena de suministro (pnpm 10)
+# - No se instalan versiones publicadas hace menos de 7 días (mitiga paquetes comprometidos recién publicados).
+# - pnpm 10 no ejecuta scripts de instalación (postinstall, etc.) salvo los listados en onlyBuiltDependencies.
+#   Ninguna dependencia está autorizada a ejecutar scripts; sharp y unrs-resolver se ignoran explícitamente.
+minimumReleaseAge: 10080
+
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver

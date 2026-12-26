@@ -1,0 +1,166 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Image from "next/image";
+import { ArrowRight, Clock, MapPin, Maximize2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
+import { elegirTipoObra, tipoPorCategoria } from "@/lib/tipoObra";
+import { proyectos, type Proyecto } from "@/content/sitio";
+import { EtiquetaEjemplo } from "./EtiquetaEjemplo";
+
+const filtros = ["Todos", "Construcción", "Remodelación", "Comercial"] as const;
+type Filtro = (typeof filtros)[number];
+
+/*
+ * Mosaico (bento) para la vista «Todos» en escritorio: 4 columnas, celdas de distinto tamaño.
+ * Con un filtro activo se usa una rejilla uniforme para no dejar huecos.
+ */
+const mosaico = [
+  "lg:col-span-2 lg:row-span-2",
+  "lg:row-span-2",
+  "",
+  "",
+  "lg:col-span-2",
+  "lg:col-span-2",
+];
+
+export function Proyectos() {
+  const [filtro, setFiltro] = useState<Filtro>("Todos");
+  const visibles = proyectos.filter((p) => filtro === "Todos" || p.categoria === filtro);
+  const enMosaico = filtro === "Todos";
+
+  return (
+    <div>
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        value={filtro}
+        // Radix devuelve "" al volver a pulsar el activo: se mantiene siempre un filtro.
+        onValueChange={(v) => v && setFiltro(v as Filtro)}
+        aria-label="Filtrar proyectos por tipo"
+        className="mb-8 flex-wrap"
+      >
+        {filtros.map((f) => (
+          <ToggleGroupItem
+            key={f}
+            value={f}
+            className="h-11 px-5 font-heading text-base font-semibold uppercase tracking-wide data-[state=on]:bg-foreground data-[state=on]:text-background"
+          >
+            {f}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+
+      <ul
+        className={cn(
+          "grid gap-4 sm:grid-cols-2",
+          enMosaico ? "auto-rows-[16rem] lg:grid-cols-4 lg:auto-rows-[15rem]" : "auto-rows-[18rem] lg:grid-cols-3",
+        )}
+        aria-live="polite"
+      >
+        {visibles.map((p, i) => (
+          <li key={p.id} className={cn(enMosaico && mosaico[i])}>
+            <TarjetaProyecto proyecto={p} destacado={enMosaico && i === 0} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function TarjetaProyecto({ proyecto: p, destacado }: { proyecto: Proyecto; destacado: boolean }) {
+  // Si la persona pide «algo parecido», al cerrar no se devuelve el foco a la tarjeta: se va al formulario.
+  const irAlFormulario = useRef(false);
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="group relative block size-full overflow-hidden rounded-2xl bg-muted text-left text-white outline-none focus-visible:ring-4 focus-visible:ring-ring"
+          aria-label={`Ver detalle: ${p.titulo}`}
+        >
+          <Image
+            src={p.imagen.src}
+            alt={p.imagen.alt}
+            fill
+            sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+          {/* Degradado inferior para que el texto sea legible sobre cualquier foto */}
+          <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" aria-hidden="true" />
+          <span className="absolute left-3 top-3 flex flex-wrap gap-2">
+            <EtiquetaEjemplo />
+          </span>
+          <span
+            className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-black/50 opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+            aria-hidden="true"
+          >
+            <Maximize2 className="size-4" />
+          </span>
+          <span className="absolute inset-x-0 bottom-0 p-5">
+            <span className="text-xs font-semibold uppercase tracking-widest text-orange-300">{p.categoria}</span>
+            <span className={cn("mt-1 block font-heading font-bold uppercase leading-none", destacado ? "text-4xl sm:text-5xl" : "text-2xl")}>
+              {p.titulo}
+            </span>
+            <span
+              className={cn(
+                "mt-2 block max-w-md text-sm text-white/80",
+                destacado ? "" : "line-clamp-2 lg:max-h-0 lg:opacity-0 lg:transition-all lg:duration-300 lg:group-hover:max-h-12 lg:group-hover:opacity-100 lg:group-focus-visible:max-h-12 lg:group-focus-visible:opacity-100",
+              )}
+            >
+              {p.resumen}
+            </span>
+          </span>
+        </button>
+      </DialogTrigger>
+
+      <DialogContent
+        className="gap-0 overflow-hidden p-0 sm:max-w-3xl"
+        onCloseAutoFocus={(e) => {
+          if (!irAlFormulario.current) return;
+          irAlFormulario.current = false;
+          e.preventDefault();
+          elegirTipoObra(tipoPorCategoria[p.categoria]);
+        }}
+      >
+        <div className="relative aspect-[16/10] bg-muted">
+          <Image src={p.imagen.src} alt={p.imagen.alt} fill sizes="(min-width: 768px) 48rem, 100vw" className="object-cover" />
+          <EtiquetaEjemplo className="absolute left-4 top-4" />
+        </div>
+        <div className="grid gap-5 p-6">
+          <DialogHeader className="gap-2 text-left">
+            <Badge variant="secondary" className="w-fit">
+              {p.categoria}
+            </Badge>
+            <DialogTitle className="font-heading text-3xl font-bold uppercase leading-none">{p.titulo}</DialogTitle>
+            <DialogDescription className="text-base">{p.resumen}</DialogDescription>
+          </DialogHeader>
+          <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-1.5">
+              <MapPin className="size-4" aria-hidden="true" />
+              <dt className="sr-only">Ubicación</dt>
+              <dd>{p.sector}</dd>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Clock className="size-4" aria-hidden="true" />
+              <dt className="sr-only">Duración</dt>
+              <dd>{p.duracion}</dd>
+            </div>
+          </dl>
+          <DialogFooter className="mx-0 mb-0 border-0 bg-transparent p-0 sm:justify-start">
+            <DialogClose asChild>
+              <Button className="h-12 px-6 text-base font-semibold" onClick={() => (irAlFormulario.current = true)}>
+                Quiero algo parecido <ArrowRight data-icon="inline-end" aria-hidden="true" />
+              </Button>
+            </DialogClose>
+          </DialogFooter>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
