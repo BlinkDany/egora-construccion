@@ -1,15 +1,18 @@
 /**
  * Lógica pura de la solicitud de cotización: validación, armado del mensaje y enlace de WhatsApp.
  * No envía nada: solo prepara un texto que la persona revisa y decide enviar desde WhatsApp.
+ * Los textos (errores y etiquetas del mensaje) salen del diccionario del idioma de la página.
  */
+import { plazos, opcionesPlanos, tiposDeObra, type Diccionario, type OpcionPlanos, type Plazo, type TipoObra } from "@/i18n";
 
 export type Solicitud = {
   nombre: string;
-  tipoObra: string;
+  /** Clave del tipo de obra (p. ej. "remodelacion"), o "" si no se eligió. */
+  tipoObra: TipoObra | "";
   sector: string;
   descripcion: string;
-  plazo: string;
-  planos: string;
+  plazo: Plazo | "";
+  planos: OpcionPlanos | "";
 };
 
 export type Errores = Partial<Record<keyof Solicitud, string>>;
@@ -25,25 +28,25 @@ export const solicitudVacia: Solicitud = {
 
 export const LIMITES = { nombre: 60, sector: 80, descripcion: 600, descripcionMin: 15 } as const;
 
-export function validarSolicitud(s: Solicitud): Errores {
+const incluye = <T extends string>(lista: readonly T[], valor: string): valor is T => (lista as readonly string[]).includes(valor);
+
+export function validarSolicitud(s: Solicitud, t: Diccionario): Errores {
   const e: Errores = {};
   const nombre = s.nombre.trim();
-  if (nombre.length < 2) e.nombre = "Escribe tu nombre.";
-  else if (nombre.length > LIMITES.nombre) e.nombre = `Máximo ${LIMITES.nombre} caracteres.`;
+  if (nombre.length < 2) e.nombre = t.errores.nombre;
+  else if (nombre.length > LIMITES.nombre) e.nombre = t.errores.maximo(LIMITES.nombre);
 
-  if (!s.tipoObra) e.tipoObra = "Elige el tipo de obra.";
+  if (!incluye(tiposDeObra, s.tipoObra)) e.tipoObra = t.errores.tipoObra;
 
   const sector = s.sector.trim();
-  if (sector.length < 2) e.sector = "Indica el sector o la ciudad de la obra.";
-  else if (sector.length > LIMITES.sector) e.sector = `Máximo ${LIMITES.sector} caracteres.`;
+  if (sector.length < 2) e.sector = t.errores.sector;
+  else if (sector.length > LIMITES.sector) e.sector = t.errores.maximo(LIMITES.sector);
 
   const descripcion = s.descripcion.trim();
-  if (descripcion.length < LIMITES.descripcionMin)
-    e.descripcion = `Cuéntanos un poco más (mínimo ${LIMITES.descripcionMin} caracteres).`;
-  else if (descripcion.length > LIMITES.descripcion)
-    e.descripcion = `Máximo ${LIMITES.descripcion} caracteres.`;
+  if (descripcion.length < LIMITES.descripcionMin) e.descripcion = t.errores.descripcionCorta(LIMITES.descripcionMin);
+  else if (descripcion.length > LIMITES.descripcion) e.descripcion = t.errores.maximo(LIMITES.descripcion);
 
-  if (!s.plazo) e.plazo = "Elige un plazo aproximado.";
+  if (!incluye(plazos, s.plazo)) e.plazo = t.errores.plazo;
   return e;
 }
 
@@ -57,17 +60,19 @@ function limpiar(texto: string): string {
     .join("\n");
 }
 
-export function armarMensaje(s: Solicitud, nombreNegocio: string): string {
+/** Arma el mensaje en el idioma de la página. Llamar solo con una solicitud ya validada. */
+export function armarMensaje(s: Solicitud, t: Diccionario): string {
+  const m = t.mensaje;
   const lineas = [
-    `Hola, ${nombreNegocio}. Quiero solicitar una cotización.`,
+    m.saludo(t.marca.nombre),
     "",
-    `*Nombre:* ${limpiar(s.nombre)}`,
-    `*Tipo de obra:* ${s.tipoObra}`,
-    `*Sector:* ${limpiar(s.sector)}`,
-    `*Plazo:* ${s.plazo}`,
+    `*${m.nombre}:* ${limpiar(s.nombre)}`,
+    `*${m.tipoObra}:* ${s.tipoObra ? t.tiposDeObra[s.tipoObra] : ""}`,
+    `*${m.sector}:* ${limpiar(s.sector)}`,
+    `*${m.plazo}:* ${s.plazo ? t.plazos[s.plazo] : ""}`,
   ];
-  if (s.planos) lineas.push(`*Planos:* ${s.planos}`);
-  lineas.push("", "*Lo que necesito:*", limpiar(s.descripcion));
+  if (incluye(opcionesPlanos, s.planos)) lineas.push(`*${m.planos}:* ${t.planos[s.planos]}`);
+  lineas.push("", `*${m.necesito}*`, limpiar(s.descripcion));
   return lineas.join("\n");
 }
 

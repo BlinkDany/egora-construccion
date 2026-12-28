@@ -1,10 +1,11 @@
-import { tiposDeObra, type Proyecto } from "@/content/sitio";
+import { tiposDeObra, type Categoria, type TipoObra } from "@/i18n";
 
 /**
  * Atajos «elige tu tipo de obra»: cualquier botón del sitio puede preseleccionar el tipo en el
- * formulario sin recargar la página. También se admite el enlace directo `/?tipo=Remodelación#cotizar`.
+ * formulario sin recargar la página. También se admite el enlace directo con la clave del tipo,
+ * en cualquier idioma: `/?tipo=remodelacion#cotizar` o `/es?tipo=remodelacion#cotizar`.
  */
-export type TipoObra = (typeof tiposDeObra)[number];
+export type { TipoObra };
 
 const EVENTO = "solicitud:tipo-obra";
 
@@ -12,10 +13,10 @@ export function esTipoObra(valor: string | null | undefined): valor is TipoObra 
   return !!valor && (tiposDeObra as readonly string[]).includes(valor);
 }
 
-export const tipoPorCategoria: Record<Proyecto["categoria"], TipoObra> = {
-  Construcción: "Construcción nueva",
-  Remodelación: "Remodelación",
-  Comercial: "Local u oficina",
+export const tipoPorCategoria: Record<Categoria, TipoObra> = {
+  construccion: "nueva",
+  remodelacion: "remodelacion",
+  comercial: "local",
 };
 
 /** Preselecciona el tipo en el formulario y lleva a la persona a la sección de cotización. */

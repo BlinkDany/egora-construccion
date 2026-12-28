@@ -10,12 +10,13 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { elegirTipoObra, tipoPorCategoria } from "@/lib/tipoObra";
 import { proyectos, type Proyecto } from "@/content/sitio";
+import { categorias, textos, type Categoria, type Idioma } from "@/i18n";
 import { EtiquetaEjemplo } from "./EtiquetaEjemplo";
 import { GaleriaProyecto } from "./GaleriaProyecto";
 import { Revelar } from "./Revelar";
 
-const filtros = ["Todos", "Construcción", "Remodelación", "Comercial"] as const;
-type Filtro = (typeof filtros)[number];
+type Filtro = "todos" | Categoria;
+const filtros: Filtro[] = ["todos", ...categorias];
 
 /*
  * Mosaico (bento) para la vista «Todos» en escritorio: 4 columnas, celdas de distinto tamaño.
@@ -30,10 +31,11 @@ const mosaico = [
   "lg:col-span-2",
 ];
 
-export function Proyectos() {
-  const [filtro, setFiltro] = useState<Filtro>("Todos");
-  const visibles = proyectos.filter((p) => filtro === "Todos" || p.categoria === filtro);
-  const enMosaico = filtro === "Todos";
+export function Proyectos({ idioma }: { idioma: Idioma }) {
+  const t = textos(idioma);
+  const [filtro, setFiltro] = useState<Filtro>("todos");
+  const visibles = proyectos(idioma).filter((p) => filtro === "todos" || p.categoria === filtro);
+  const enMosaico = filtro === "todos";
 
   return (
     <div>
@@ -43,7 +45,7 @@ export function Proyectos() {
         value={filtro}
         // Radix devuelve "" al volver a pulsar el activo: se mantiene siempre un filtro.
         onValueChange={(v) => v && setFiltro(v as Filtro)}
-        aria-label="Filtrar proyectos por tipo"
+        aria-label={t.filtros.aria}
         className="mb-8 flex-wrap"
       >
         {filtros.map((f) => (
@@ -52,7 +54,7 @@ export function Proyectos() {
             value={f}
             className="h-11 px-5 font-heading text-base font-semibold uppercase tracking-wide data-[state=on]:bg-foreground data-[state=on]:text-background"
           >
-            {f}
+            {f === "todos" ? t.filtros.todos : t.categorias[f]}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
@@ -67,7 +69,7 @@ export function Proyectos() {
         {visibles.map((p, i) => (
           <li key={p.id} className={cn(enMosaico && mosaico[i])}>
             <Revelar className="size-full" retraso={i * 70}>
-              <TarjetaProyecto proyecto={p} destacado={enMosaico && i === 0} />
+              <TarjetaProyecto proyecto={p} destacado={enMosaico && i === 0} idioma={idioma} />
             </Revelar>
           </li>
         ))}
@@ -76,7 +78,10 @@ export function Proyectos() {
   );
 }
 
-function TarjetaProyecto({ proyecto: p, destacado }: { proyecto: Proyecto; destacado: boolean }) {
+function TarjetaProyecto({ proyecto: p, destacado, idioma }: { proyecto: Proyecto; destacado: boolean; idioma: Idioma }) {
+  const t = textos(idioma);
+  const tp = t.tarjetaProyecto;
+  const categoria = t.categorias[p.categoria];
   // Si la persona pide «algo parecido», al cerrar no se devuelve el foco a la tarjeta: se va al formulario.
   const irAlFormulario = useRef(false);
 
@@ -86,7 +91,7 @@ function TarjetaProyecto({ proyecto: p, destacado }: { proyecto: Proyecto; desta
         <button
           type="button"
           className="group relative block size-full overflow-hidden rounded-2xl bg-muted text-left text-white outline-none focus-visible:ring-4 focus-visible:ring-ring"
-          aria-label={`Ver detalle y fotos: ${p.titulo}`}
+          aria-label={tp.verDetalle(p.titulo)}
         >
           <Image
             src={p.imagen.src}
@@ -98,15 +103,15 @@ function TarjetaProyecto({ proyecto: p, destacado }: { proyecto: Proyecto; desta
           {/* Degradado inferior para que el texto sea legible sobre cualquier foto */}
           <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" aria-hidden="true" />
           <span className="absolute left-3 top-3 flex flex-wrap gap-2">
-            <EtiquetaEjemplo />
+            <EtiquetaEjemplo idioma={idioma} />
           </span>
           {/* Cuántas fotos tiene la galería del proyecto */}
           <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold backdrop-blur transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
             <Images className="size-3.5" aria-hidden="true" />
-            {p.galeria.length + 1} fotos
+            {tp.fotos(p.galeria.length + 1)}
           </span>
           <span className="absolute inset-x-0 bottom-0 p-5">
-            <span className="text-xs font-semibold uppercase tracking-widest text-orange-300">{p.categoria}</span>
+            <span className="text-xs font-semibold uppercase tracking-widest text-orange-300">{categoria}</span>
             <span className={cn("mt-1 block font-heading font-bold uppercase leading-none", destacado ? "text-4xl sm:text-5xl" : "text-2xl")}>
               {p.titulo}
             </span>
@@ -132,7 +137,7 @@ function TarjetaProyecto({ proyecto: p, destacado }: { proyecto: Proyecto; desta
           elegirTipoObra(tipoPorCategoria[p.categoria]);
         }}
       >
-        <GaleriaProyecto imagenes={[p.imagen, ...p.galeria]} titulo={p.titulo} />
+        <GaleriaProyecto imagenes={[p.imagen, ...p.galeria]} titulo={p.titulo} idioma={idioma} />
         <DialogClose asChild>
           <Button
             variant="outline"
@@ -140,13 +145,13 @@ function TarjetaProyecto({ proyecto: p, destacado }: { proyecto: Proyecto; desta
             className="absolute right-3 top-3 z-10 size-11 rounded-full border-white/20 bg-black/55 text-white backdrop-blur hover:bg-black/75 hover:text-white"
           >
             <X aria-hidden="true" />
-            <span className="sr-only">Cerrar</span>
+            <span className="sr-only">{tp.cerrar}</span>
           </Button>
         </DialogClose>
         <div className="grid gap-5 p-6">
           <DialogHeader className="gap-2 text-left">
             <Badge variant="secondary" className="w-fit">
-              {p.categoria}
+              {categoria}
             </Badge>
             <DialogTitle className="font-heading text-3xl font-bold uppercase leading-none">{p.titulo}</DialogTitle>
             <DialogDescription className="text-base">{p.resumen}</DialogDescription>
@@ -154,19 +159,19 @@ function TarjetaProyecto({ proyecto: p, destacado }: { proyecto: Proyecto; desta
           <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <MapPin className="size-4" aria-hidden="true" />
-              <dt className="sr-only">Ubicación</dt>
+              <dt className="sr-only">{tp.ubicacion}</dt>
               <dd>{p.sector}</dd>
             </div>
             <div className="flex items-center gap-1.5">
               <Clock className="size-4" aria-hidden="true" />
-              <dt className="sr-only">Duración</dt>
+              <dt className="sr-only">{tp.duracion}</dt>
               <dd>{p.duracion}</dd>
             </div>
           </dl>
           <DialogFooter className="mx-0 mb-0 border-0 bg-transparent p-0 sm:justify-start">
             <DialogClose asChild>
               <Button className="h-12 px-6 text-base font-semibold" onClick={() => (irAlFormulario.current = true)}>
-                Quiero algo parecido <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                {tp.algoParecido} <ArrowRight data-icon="inline-end" aria-hidden="true" />
               </Button>
             </DialogClose>
           </DialogFooter>

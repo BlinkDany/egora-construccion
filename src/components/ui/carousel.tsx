@@ -178,8 +178,9 @@ function CarouselPrevious({
   className,
   variant = "outline",
   size = "icon-sm",
+  etiqueta = "Foto anterior",
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: React.ComponentProps<typeof Button> & { etiqueta?: string }) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel()
 
   return (
@@ -199,7 +200,7 @@ function CarouselPrevious({
       {...props}
     >
       <ChevronLeftIcon />
-      <span className="sr-only">Foto anterior</span>
+      <span className="sr-only">{etiqueta}</span>
     </Button>
   )
 }
@@ -208,8 +209,9 @@ function CarouselNext({
   className,
   variant = "outline",
   size = "icon-sm",
+  etiqueta = "Foto siguiente",
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: React.ComponentProps<typeof Button> & { etiqueta?: string }) {
   const { orientation, scrollNext, canScrollNext } = useCarousel()
 
   return (
@@ -229,7 +231,7 @@ function CarouselNext({
       {...props}
     >
       <ChevronRightIcon />
-      <span className="sr-only">Foto siguiente</span>
+      <span className="sr-only">{etiqueta}</span>
     </Button>
   )
 }

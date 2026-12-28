@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Languages, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -10,9 +10,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { rutaIdioma, textos, type Idioma } from "@/i18n";
 
 /** Menú compacto para móvil y tablet: un pequeño desplegable bajo el botón (DropdownMenu de shadcn). */
-export function MenuMovil({ enlaces }: { enlaces: { href: string; texto: string }[] }) {
+export function MenuMovil({ enlaces, idioma }: { enlaces: { href: string; texto: string }[]; idioma: Idioma }) {
+  const t = textos(idioma);
+  const otro: Idioma = idioma === "en" ? "es" : "en";
   const [abierto, setAbierto] = useState(false);
   // Sección elegida: se navega cuando el menú ya se cerró. Si se navega mientras está abierto, el bloqueo
   // de scroll y la devolución del foco al botón cancelan el salto (pasaba en teléfonos reales).
@@ -38,7 +41,7 @@ export function MenuMovil({ enlaces }: { enlaces: { href: string; texto: string 
   return (
     <DropdownMenu open={abierto} onOpenChange={setAbierto} modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon" className="size-11 lg:hidden" aria-label={abierto ? "Cerrar menú" : "Abrir menú"}>
+        <Button variant="outline" size="icon" className="size-11 lg:hidden" aria-label={abierto ? t.menu.cerrar : t.menu.abrir}>
           {abierto ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </Button>
       </DropdownMenuTrigger>
@@ -52,13 +55,19 @@ export function MenuMovil({ enlaces }: { enlaces: { href: string; texto: string 
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator className="my-2" />
+        {/* Cambio de idioma: navegación normal a la otra versión de la página. */}
+        <DropdownMenuItem asChild className="h-11 rounded-lg px-3 text-base">
+          <a href={rutaIdioma[otro]} hrefLang={otro} lang={otro} aria-label={t.selectorIdioma.aria}>
+            <Languages aria-hidden="true" /> {t.selectorIdioma.otro}
+          </a>
+        </DropdownMenuItem>
         <DropdownMenuItem
           asChild
           onSelect={() => (destino.current = "#cotizar")}
           className="h-11 justify-between rounded-lg bg-primary px-3 text-base font-semibold text-primary-foreground focus:bg-primary/90 focus:text-primary-foreground"
         >
           <a href="#cotizar">
-            Cotizar mi obra <ArrowRight aria-hidden="true" />
+            {t.cta.cotizarCompleto} <ArrowRight aria-hidden="true" />
           </a>
         </DropdownMenuItem>
       </DropdownMenuContent>

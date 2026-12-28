@@ -6,6 +6,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "export",
   images: { unoptimized: true },
+  // Hay un layout raíz por idioma (grupos (en) y (es)), así que el 404 se define aparte en
+  // src/app/global-not-found.tsx (ver node_modules/next/dist/docs/app/api-reference/file-conventions/not-found.md).
+  experimental: { globalNotFound: true },
   turbopack: {
     rules: {
       "*.css": {

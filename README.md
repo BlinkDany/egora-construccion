@@ -4,6 +4,12 @@ Landing de una sola página para una empresa de construcción. Combina los conce
 
 > ⚠️ **Prototipo con datos ficticios.** El nombre «Constructora Ejemplo», los proyectos, las respuestas frecuentes y las fotos son ejemplos y no corresponden a obras reales. Hay un aviso visible arriba, cada imagen lleva la etiqueta «Ejemplo ilustrativo» y la página tiene `noindex`.
 
+## Idiomas
+
+- **Inglés** es el idioma principal y vive en `/`. **Español** vive en `/es`. Cada página trae el botón para pasar al otro idioma.
+- El enlace directo a un tipo de obra usa la clave, igual en ambos idiomas: `/?tipo=remodelacion#cotizar` o `/es?tipo=remodelacion#cotizar`.
+- El nombre de ejemplo cambia por idioma («Sample Builders» / «Constructora Ejemplo»); al tener el nombre real se pone el mismo en los dos diccionarios.
+
 ## Stack (D64 de EGORA)
 
 - Next.js 16.5 (App Router) + React 19 + TypeScript + Tailwind CSS 4.
@@ -36,7 +42,9 @@ pnpm build           # typecheck + build estático en out/
 
 | Ruta | Qué contiene |
 |---|---|
-| `src/content/sitio.ts` | **Todo el contenido editable**: nombre, servicios, proyectos, pasos, opciones del formulario y número de WhatsApp |
+| `src/i18n/en.ts`, `src/i18n/es.ts` | **Todos los textos**, uno por idioma: nombre, eslogan, zona, horario, servicios, proyectos, pasos, preguntas, formulario y mensaje de WhatsApp. Un cambio de contenido se hace en los dos |
+| `src/i18n/claves.ts` | Claves que no dependen del idioma (tipos de obra, categorías, plazos) y rutas de cada idioma |
+| `src/content/sitio.ts` | Datos sin idioma: número de WhatsApp, fotos y estructura del portafolio |
 | `src/lib/solicitud.ts` | Lógica pura: validación, armado del mensaje y enlace `wa.me` |
 | `src/components/FormularioSolicitud.tsx` | Formulario → vista previa del mensaje → «Abrir en WhatsApp» |
 | `src/components/Proyectos.tsx` | Portafolio en mosaico con filtro (ToggleGroup) y detalle en lightbox (Dialog) |
@@ -47,7 +55,9 @@ pnpm build           # typecheck + build estático en out/
 | `src/components/MenuMovil.tsx` | Menú móvil compacto (DropdownMenu de shadcn bajo el botón) |
 | `src/components/ui/` | Componentes de shadcn/ui (generados por la CLI; editables) |
 | `public/obras/` | Fotos ilustrativas (WebP) y `CREDITOS.md` |
-| `src/app/page.tsx` | Composición de la página (hero, compromisos, proyectos, servicios, proceso, preguntas, cotizar, pie) |
+| `src/components/Landing.tsx` | Composición de la página (hero, compromisos, proyectos, servicios, proceso, preguntas, cotizar, pie) en el idioma que recibe |
+| `src/app/(en)/`, `src/app/(es)/es/` | Un layout raíz por idioma: inglés en `/` (principal) y español en `/es`, cada uno con su `lang` |
+| `src/components/SelectorIdioma.tsx` | Enlace a la otra versión del sitio (encabezado y pie; en teléfonos va dentro del menú) |
 
 ## Flujo de cotización
 
@@ -62,9 +72,9 @@ El formulario no guarda ni transmite datos a ningún servidor.
 
 ## Antes de publicar (checklist con el cliente)
 
-- [ ] Nombre comercial, monograma o logotipo autorizados (`sitio.nombre`, `sitio.monograma`).
+- [ ] Nombre comercial, monograma o logotipo autorizados (`marca.nombre`, `marca.monograma` en `src/i18n/en.ts` y `es.ts`).
 - [ ] Número de WhatsApp del negocio (`sitio.numeroWhatsApp`, formato `5939XXXXXXXX`).
-- [ ] Servicios, zona de trabajo y horario reales.
+- [ ] Servicios, zona de trabajo y horario reales, en inglés y en español.
 - [ ] Fotos de obras reales con permiso; reemplazar las de `public/obras/` y quitar `EtiquetaEjemplo`.
 - [ ] Confirmar la franja de forma de trabajo (`compromisos`) y las respuestas frecuentes (`preguntas`): hoy son ejemplos, no garantías.
 - [ ] Datos que el cliente necesita para cotizar (ajustar los campos del formulario).
@@ -72,6 +82,12 @@ El formulario no guarda ni transmite datos a ningún servidor.
 - [ ] Dominio, hosting, SEO local y metadatos (Open Graph, favicon propio).
 - [ ] Prueba en teléfonos reales (Android e iOS) y una ronda de cambios.
 - [ ] Autorización de Esteban (EGORA) para desplegar.
+
+## Verificación de inglés y español (2026-12-28)
+
+- `pnpm lint` y `pnpm build` sin errores; `/` (inglés, `lang="en"`) y `/es` (español, `lang="es-EC"`) estáticas, 404 bilingüe.
+- Revisado el HTML generado: textos visibles, `aria-label` y `alt` en el idioma de cada página.
+- Pendiente: probar en un navegador real el formulario, los filtros, la galería y el menú en ambos idiomas (no hubo navegador en esta revisión).
 
 ## Verificación de galerías y animaciones (2026-12-27)
 

@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { esTipoObra, escucharTipoObra } from "@/lib/tipoObra";
-import { opcionesPlanos, plazos, sitio, tiposDeObra } from "@/content/sitio";
+import { sitio } from "@/content/sitio";
+import { opcionesPlanos, plazos, textos, tiposDeObra, type Idioma } from "@/i18n";
 import {
   LIMITES,
   armarMensaje,
@@ -25,7 +26,9 @@ import {
 const control = "h-12 bg-card px-4 text-base md:text-base";
 const boton = "h-12 px-6 text-base";
 
-export function FormularioSolicitud() {
+export function FormularioSolicitud({ idioma }: { idioma: Idioma }) {
+  const t = textos(idioma);
+  const tf = t.formulario;
   const uid = useId();
   const [datos, setDatos] = useState<Solicitud>(solicitudVacia);
   const [errores, setErrores] = useState<Errores>({});
@@ -56,14 +59,14 @@ export function FormularioSolicitud() {
 
   function preparar(e: FormEvent) {
     e.preventDefault();
-    const encontrados = validarSolicitud(datos);
+    const encontrados = validarSolicitud(datos, t);
     setErrores(encontrados);
     const primero = Object.keys(encontrados)[0] as keyof Solicitud | undefined;
     if (primero) {
       formulario.current?.querySelector<HTMLElement>(`[name="${primero}"]`)?.focus();
       return;
     }
-    setMensaje(armarMensaje(datos, sitio.nombre));
+    setMensaje(armarMensaje(datos, t));
     setCopiado(false);
     requestAnimationFrame(() => vistaPrevia.current?.focus());
   }
@@ -96,9 +99,9 @@ export function FormularioSolicitud() {
       <Card ref={vistaPrevia} tabIndex={-1} className="gap-5 p-2 focus:outline-none sm:p-4" aria-labelledby={`${uid}-titulo-previa`}>
         <CardHeader>
           <CardTitle id={`${uid}-titulo-previa`} className="font-heading text-2xl font-bold uppercase">
-            Revisa tu mensaje
+            {tf.revisa}
           </CardTitle>
-          <CardDescription>Así llegará a WhatsApp. Podrás cambiarlo allí antes de enviarlo; nada se envía automáticamente.</CardDescription>
+          <CardDescription>{tf.revisaTexto}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
           <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border bg-muted/50 p-4 font-sans text-sm leading-relaxed">{mensaje}</pre>
@@ -107,7 +110,7 @@ export function FormularioSolicitud() {
               <Info aria-hidden="true" />
               <AlertDescription>
                 <span>
-                  <strong>Demo:</strong> el número de WhatsApp del negocio aún no está configurado; WhatsApp te pedirá elegir a quién enviarlo.
+                  <strong>{tf.demoTitulo}</strong> {tf.demoTexto}
                 </span>
               </AlertDescription>
             </Alert>
@@ -116,18 +119,18 @@ export function FormularioSolicitud() {
         <CardFooter className="flex-col items-stretch gap-3 border-t-0 bg-transparent sm:flex-row">
           <Button asChild className={`${boton} flex-1 bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90`}>
             <a href={enlaceWhatsApp(mensaje, sitio.numeroWhatsApp)} target="_blank" rel="noopener noreferrer">
-              <MessageCircle data-icon="inline-start" aria-hidden="true" /> Abrir en WhatsApp
+              <MessageCircle data-icon="inline-start" aria-hidden="true" /> {tf.abrirWhatsApp}
             </a>
           </Button>
           <Button type="button" variant="outline" className={boton} onClick={() => setMensaje(null)}>
-            <Pencil data-icon="inline-start" aria-hidden="true" /> Editar datos
+            <Pencil data-icon="inline-start" aria-hidden="true" /> {tf.editar}
           </Button>
           <Button type="button" variant="ghost" className={boton} onClick={copiar}>
             {copiado ? <Check data-icon="inline-start" aria-hidden="true" /> : <Copy data-icon="inline-start" aria-hidden="true" />}
-            {copiado ? "Copiado" : "Copiar"}
+            {copiado ? tf.copiado : tf.copiar}
           </Button>
           <span className="sr-only" aria-live="polite">
-            {copiado ? "Mensaje copiado al portapapeles" : ""}
+            {copiado ? tf.copiadoAviso : ""}
           </span>
         </CardFooter>
       </Card>
@@ -140,37 +143,37 @@ export function FormularioSolicitud() {
         <form ref={formulario} onSubmit={preparar} noValidate>
           <FieldGroup>
             <Field data-invalid={!!errores.nombre || undefined}>
-              <FieldLabel htmlFor={id("nombre")}>Tu nombre</FieldLabel>
-              <Input type="text" autoComplete="name" maxLength={LIMITES.nombre} placeholder="Ej.: María Pérez" className={control} {...props("nombre")} />
+              <FieldLabel htmlFor={id("nombre")}>{tf.nombre}</FieldLabel>
+              <Input type="text" autoComplete="name" maxLength={LIMITES.nombre} placeholder={tf.nombreEjemplo} className={control} {...props("nombre")} />
               {error("nombre")}
             </Field>
 
             <div className="grid gap-5 sm:grid-cols-2">
               <Field data-invalid={!!errores.tipoObra || undefined}>
-                <FieldLabel htmlFor={id("tipoObra")}>Tipo de obra</FieldLabel>
+                <FieldLabel htmlFor={id("tipoObra")}>{tf.tipoObra}</FieldLabel>
                 <NativeSelect className="w-full [&_select]:h-12 [&_select]:bg-card [&_select]:pl-4 [&_select]:text-base" {...props("tipoObra")}>
-                  <NativeSelectOption value="">Elige una opción</NativeSelectOption>
-                  {tiposDeObra.map((t) => (
-                    <NativeSelectOption key={t} value={t}>
-                      {t}
+                  <NativeSelectOption value="">{tf.eligeOpcion}</NativeSelectOption>
+                  {tiposDeObra.map((tipo) => (
+                    <NativeSelectOption key={tipo} value={tipo}>
+                      {t.tiposDeObra[tipo]}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
                 {error("tipoObra")}
               </Field>
               <Field data-invalid={!!errores.sector || undefined}>
-                <FieldLabel htmlFor={id("sector")}>Sector o ciudad</FieldLabel>
-                <Input type="text" maxLength={LIMITES.sector} placeholder="Ej.: El Vergel, Cuenca" className={control} {...props("sector")} />
+                <FieldLabel htmlFor={id("sector")}>{tf.sector}</FieldLabel>
+                <Input type="text" maxLength={LIMITES.sector} placeholder={tf.sectorEjemplo} className={control} {...props("sector")} />
                 {error("sector")}
               </Field>
             </div>
 
             <Field data-invalid={!!errores.descripcion || undefined}>
-              <FieldLabel htmlFor={id("descripcion")}>¿Qué necesitas?</FieldLabel>
+              <FieldLabel htmlFor={id("descripcion")}>{tf.descripcion}</FieldLabel>
               <Textarea
                 rows={4}
                 maxLength={LIMITES.descripcion}
-                placeholder="Ej.: Quiero remodelar la cocina de mi casa, unos 12 m², cambiar mesones y piso."
+                placeholder={tf.descripcionEjemplo}
                 className="min-h-28 bg-card px-4 py-3 text-base md:text-base"
                 {...props("descripcion")}
               />
@@ -182,12 +185,12 @@ export function FormularioSolicitud() {
 
             <div className="grid gap-5 sm:grid-cols-2">
               <Field data-invalid={!!errores.plazo || undefined}>
-                <FieldLabel htmlFor={id("plazo")}>¿Para cuándo?</FieldLabel>
+                <FieldLabel htmlFor={id("plazo")}>{tf.plazo}</FieldLabel>
                 <NativeSelect className="w-full [&_select]:h-12 [&_select]:bg-card [&_select]:pl-4 [&_select]:text-base" {...props("plazo")}>
-                  <NativeSelectOption value="">Elige un plazo</NativeSelectOption>
+                  <NativeSelectOption value="">{tf.eligePlazo}</NativeSelectOption>
                   {plazos.map((p) => (
                     <NativeSelectOption key={p} value={p}>
-                      {p}
+                      {t.plazos[p]}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
@@ -195,13 +198,13 @@ export function FormularioSolicitud() {
               </Field>
               <Field>
                 <FieldLabel htmlFor={id("planos")}>
-                  ¿Tienes planos? <span className="font-normal text-muted-foreground">(opcional)</span>
+                  {tf.planos} <span className="font-normal text-muted-foreground">{tf.opcional}</span>
                 </FieldLabel>
                 <NativeSelect className="w-full [&_select]:h-12 [&_select]:bg-card [&_select]:pl-4 [&_select]:text-base" {...props("planos")}>
-                  <NativeSelectOption value="">Prefiero no decir</NativeSelectOption>
+                  <NativeSelectOption value="">{tf.prefieroNoDecir}</NativeSelectOption>
                   {opcionesPlanos.map((p) => (
                     <NativeSelectOption key={p} value={p}>
-                      {p}
+                      {t.planos[p]}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
@@ -210,10 +213,10 @@ export function FormularioSolicitud() {
 
             <Field>
               <Button type="submit" className={boton}>
-                Preparar mensaje
+                {tf.preparar}
               </Button>
               <FieldDescription className="text-xs">
-                Este formulario no guarda ni envía tus datos. Solo arma un mensaje que tú revisas y decides enviar por WhatsApp.
+                {tf.privacidad}
               </FieldDescription>
             </Field>
           </FieldGroup>
